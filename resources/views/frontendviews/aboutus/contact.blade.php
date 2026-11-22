@@ -32,7 +32,7 @@
     "@type": "Organization",
     "name": "Health Versations",
     "url": "{{ url('/') }}",
-    "logo": "{{ asset('Assets/images/logo.png') }}",
+    "logo": "{{ asset('Assets/images/logo.png') }}?v=xmas26",
     "contactPoint": {
       "@type": "ContactPoint",
       "telephone": "+254717813291",

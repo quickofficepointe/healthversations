@@ -11,7 +11,7 @@
     <div class="max-w-3xl mx-auto">
         <!-- Header -->
         <div class="text-center mb-8">
-            <img src="{{ asset('Assets/images/logo.png') }}" alt="Health Versations" class="h-16 w-auto mx-auto mb-4">
+            <img src="{{ asset('Assets/images/logo.png') }}?v=xmas26" alt="Health Versations" class="h-16 w-auto mx-auto mb-4">
             <h1 class="text-3xl font-bold text-teal-800 mb-2">Edit Profile</h1>
             <div class="w-20 h-1 bg-[#93C754] mx-auto rounded-full"></div>
             <p class="text-gray-600 mt-4">Update your personal information and wellness preferences</p>

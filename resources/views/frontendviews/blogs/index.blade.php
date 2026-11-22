@@ -35,7 +35,7 @@
     "name": "Health Versations",
     "logo": {
       "@type": "ImageObject",
-      "url": "{{ asset('Assets/images/logo.png') }}"
+      "url": "{{ asset('Assets/images/logo.png') }}?v=xmas26"
     }
   }
 }

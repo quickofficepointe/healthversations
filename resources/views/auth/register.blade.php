@@ -15,7 +15,7 @@
 <div class="min-h-screen flex items-center justify-center bg-gray-100 py-12 px-4">
     <div class="w-full max-w-md bg-white shadow-lg rounded-lg p-8">
         <div class="text-center mb-6">
-            <img src="{{ asset('Assets/images/logo.png') }}" alt="Health Versations" class="h-16 w-auto mx-auto mb-4">
+            <img src="{{ asset('Assets/images/logo.png') }}?v=xmas26" alt="Health Versations" class="h-16 w-auto mx-auto mb-4">
             <h2 class="text-3xl font-bold text-teal-800 mb-2">Create Your Account</h2>
             <p class="text-gray-600">Join us on your wellness journey</p>
         </div>

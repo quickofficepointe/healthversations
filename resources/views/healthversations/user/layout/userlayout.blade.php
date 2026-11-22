@@ -11,7 +11,7 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
     <!-- Favicon -->
-    <link rel="shortcut icon" href="{{ asset('Assets/images/logo.png') }}">
+    <link rel="shortcut icon" href="{{ asset('Assets/images/logo.png') }}?v=xmas26">
 
     <!-- Font Awesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -128,7 +128,7 @@
             <div class="flex items-center justify-between mb-6">
                 <a href="{{ route('user.dashboard') }}" class="flex items-center">
                     <div class="w-10 h-10 rounded-full bg-white bg-opacity-20 flex items-center justify-center mr-2">
-                        <img src="{{ asset('Assets/images/logo.png') }}" alt="Logo" class="h-6">
+                        <img src="{{ asset('Assets/images/logo.png') }}?v=xmas26" alt="Logo" class="h-6">
                     </div>
                     <span class="font-bold text-lg">Health Versation</span>
                 </a>

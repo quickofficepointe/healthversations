@@ -27,8 +27,8 @@
 
     <!-- Favicon -->
     <link rel="icon" href="{{ asset('Assets/images/favicon.png') }}" type="image/png">
-    <link rel="shortcut icon" href="{{ asset('Assets/images/logo.png') }}" type="image/png">
-    <link rel="apple-touch-icon" href="{{ asset('Assets/images/logo.png') }}">
+    <link rel="shortcut icon" href="{{ asset('Assets/images/logo.png') }}?v=xmas26" type="image/png">
+    <link rel="apple-touch-icon" href="{{ asset('Assets/images/logo.png') }}?v=xmas26">
 
     <!-- Open Graph / Facebook -->
     <meta property="og:type" content="website">
@@ -54,7 +54,7 @@
     <!-- Preload Critical Resources -->
     <link rel="preload" href="https://cdn.tailwindcss.com" as="script">
     <link rel="preload" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" as="style">
-    <link rel="preload" href="{{ asset('Assets/images/logo.png') }}" as="image">
+    <link rel="preload" href="{{ asset('Assets/images/logo.png') }}?v=xmas26" as="image">
 
     <!-- DNS Prefetch for External Resources -->
     <link rel="dns-prefetch" href="https://cdnjs.cloudflare.com">
@@ -151,7 +151,7 @@
       "name": "Health Versations",
       "alternateName": "Health Versations Wellness",
       "url": "{{ url('/') }}",
-      "logo": "{{ asset('Assets/images/logo.png') }}",
+      "logo": "{{ asset('Assets/images/logo.png') }}?v=xmas26",
       "image": "{{ asset('Assets/images/health-versations-social.jpg') }}",
       "description": "Premium wellness products and personalized health coaching for holistic well-being.",
       "email": "info@healthversation.com",
@@ -233,7 +233,7 @@
             <!-- Logo -->
             <div class="flex-shrink-0">
                 <a href="{{ url('/') }}" class="focus:outline-none focus:ring-2 focus:ring-primary-600 rounded-lg" aria-label="Health Versations Home">
-                    <img src="{{ asset('Assets/images/logo.png') }}" alt="Health Versations - Premium Wellness Products" class="h-20 w-auto" width="80" height="80" loading="eager">
+                    <img src="{{ asset('Assets/images/logo.png') }}?v=xmas26" alt="Health Versations - Premium Wellness Products" class="h-20 w-auto" width="80" height="80" loading="eager">
                 </a>
             </div>
 

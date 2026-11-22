@@ -203,7 +203,7 @@
       <!-- Logo -->
       <div>
         <a href="/">
-          <img src="{{asset ('Assets/images/logo.png') }}" alt="Health Versations Logo" class="h-20 w-auto" loading="eager">
+          <img src="{{asset ('Assets/images/logo.png') }}?v=xmas26" alt="Health Versations Logo" class="h-20 w-auto" loading="eager">
         </a>
       </div>
 

@@ -6,7 +6,7 @@
     <title>Health Versation Admin Dashboard</title>
 
     <!-- Favicon -->
-    <link rel="shortcut icon" href="{{ asset('Assets/images/logo.png') }}">
+    <link rel="shortcut icon" href="{{ asset('Assets/images/logo.png') }}?v=xmas26">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
     <!-- Font Awesome -->
@@ -99,7 +99,7 @@
                 </button>
                 <a class="flex items-center" href="{{ route('admin.dashboard') }}">
                     <div class="w-10 h-10 rounded-full bg-white bg-opacity-20 flex items-center justify-center mr-2">
-                        <img src="{{ asset('Assets/images/logo.png') }}" alt="Health Versation Logo" class="h-6">
+                        <img src="{{ asset('Assets/images/logo.png') }}?v=xmas26" alt="Health Versation Logo" class="h-6">
                     </div>
                     <span class="font-bold text-white text-xl">Health Versation</span>
                 </a>

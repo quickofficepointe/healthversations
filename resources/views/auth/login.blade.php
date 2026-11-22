@@ -27,7 +27,7 @@
             <!-- Right Side - Login Form -->
             <div class="w-full md:w-1/2 p-6 sm:p-8 md:p-12 bg-white flex flex-col justify-center">
                 <div class="mb-8 text-center">
-                    <img src="{{ asset('Assets/images/logo.png') }}" alt="Health Versations" class="h-16 w-auto mx-auto mb-4">
+                    <img src="{{ asset('Assets/images/logo.png') }}?v=xmas26" alt="Health Versations" class="h-16 w-auto mx-auto mb-4">
                     <h2 class="text-2xl font-bold text-teal-800">Welcome Back!</h2>
                     <p class="text-gray-600 mt-2">
                         Enter your details to proceed
