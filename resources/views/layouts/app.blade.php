@@ -26,9 +26,10 @@
     @yield('alternate_languages')
 
     <!-- Favicon -->
-    <link rel="icon" href="{{ asset('Assets/images/favicon.png') }}" type="image/png">
-    <link rel="shortcut icon" href="{{ asset('Assets/images/logo.png') }}?v=xmas26" type="image/png">
-    <link rel="apple-touch-icon" href="{{ asset('Assets/images/logo.png') }}?v=xmas26">
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('Assets/images/favicon/favicon-32x32.png') }}?v=xmas26">
+    <link rel="icon" type="image/png" sizes="16x16" href="{{ asset('Assets/images/favicon/favicon-16x16.png') }}?v=xmas26">
+    <link rel="shortcut icon" href="{{ asset('favicon.ico') }}?v=xmas26">
+    <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('Assets/images/favicon/apple-touch-icon.png') }}?v=xmas26">
 
     <!-- Open Graph / Facebook -->
     <meta property="og:type" content="website">
