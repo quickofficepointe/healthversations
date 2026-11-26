@@ -2,9 +2,17 @@
 
 @section('content')
 <div class="container mx-auto p-6">
+    @if ($errors->any())
+    <div class="mb-6 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+        <p class="font-medium mb-1">The package was not saved. Please fix:</p>
+        <ul class="list-disc pl-5">
+            @foreach ($errors->all() as $error)<li>{{ $error }}</li>@endforeach
+        </ul>
+    </div>
+    @endif
     <!-- Header Section -->
     <div class="flex justify-between items-center mb-6">
-        <h1 class="text-2xl font-semibold text-gray-800">Manage Coaching Packages</h1>
+        <div><h1 class="text-2xl font-semibold text-gray-800">Manage Coaching Packages</h1><p class="text-sm text-gray-500">Active packages show on the homepage and at <a href="{{ route('coaching.index') }}" target="_blank" class="underline">/coaching</a>. Drag ↕️ to change the order. <a href="{{ route('admin.coaching-applications.index') }}" class="underline">See applications</a></p></div>
         <!-- Add Package Button -->
         <button class="bg-primary-600 hover:bg-primary-700 text-white px-4 py-2 rounded-lg transition duration-200" onclick="toggleModal('addPackageModal')">
             Add New Package
@@ -74,9 +82,9 @@
                             </div>
                             @endif
                         </td>
-                        <td class="px-6 py-4 text-sm text-gray-700 package-name">{{ $package->package_name }}</td>
+                        <td class="px-6 py-4 text-sm text-gray-700 package-name">{{ $package->package_name }}@if($package->badge) <span class="ml-1 px-2 py-0.5 rounded-full text-xs bg-purple-100 text-purple-800">{{ $package->badge }}</span>@endif</td>
                         <td class="px-6 py-4 text-sm text-gray-700">{{ $package->duration }}</td>
-                        <td class="px-6 py-4 text-sm text-gray-700">${{ number_format($package->price_usd, 2) }}</td>
+                        <td class="px-6 py-4 text-sm text-gray-700">{{ $package->price_usd > 0 ? '$' . number_format($package->price_usd, 2) : '—' }}</td>
                         <td class="px-6 py-4 text-sm text-gray-700">KSh {{ number_format($package->price_kes, 2) }}</td>
                         <td class="px-6 py-4 text-sm">
                             <span class="px-2 py-1 rounded-full text-xs font-medium status-badge {{ $package->is_active ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800' }}">
@@ -149,73 +157,11 @@
 
 <!-- Add Package Modal -->
 <div id="addPackageModal" class="modal hidden fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 z-50">
-    <div class="bg-white rounded-lg shadow-lg w-11/12 md:w-1/2 p-6 max-h-[90vh] overflow-y-auto">
+    <div class="bg-white rounded-lg shadow-lg w-11/12 md:w-2/3 lg:w-1/2 p-6 max-h-[90vh] overflow-y-auto">
         <h3 class="text-xl font-semibold text-gray-800 mb-4">Add New Coaching Package</h3>
         <form action="{{ route('admin.coaching-packages.store') }}" method="POST" enctype="multipart/form-data">
             @csrf
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
-                <div>
-                    <label for="package_name" class="block text-sm font-medium text-gray-700">Package Name*</label>
-                    <input type="text" name="package_name" id="package_name" required class="mt-1 block w-full p-2 border border-gray-300 rounded-md focus:ring-primary-500 focus:border-primary-500">
-                </div>
-                <div>
-                    <label for="duration" class="block text-sm font-medium text-gray-700">Duration*</label>
-                    <input type="text" name="duration" id="duration" required class="mt-1 block w-full p-2 border border-gray-300 rounded-md focus:ring-primary-500 focus:border-primary-500">
-                </div>
-                <div>
-                    <label for="price_usd" class="block text-sm font-medium text-gray-700">Price (USD)*</label>
-                    <input type="number" step="0.01" name="price_usd" id="price_usd" required class="mt-1 block w-full p-2 border border-gray-300 rounded-md focus:ring-primary-500 focus:border-primary-500">
-                </div>
-                <div>
-                    <label for="price_kes" class="block text-sm font-medium text-gray-700">Price (KSH)*</label>
-                    <input type="number" step="0.01" name="price_kes" id="price_kes" required class="mt-1 block w-full p-2 border border-gray-300 rounded-md focus:ring-primary-500 focus:border-primary-500">
-                </div>
-                <div>
-                    <label for="bg_color" class="block text-sm font-medium text-gray-700">Background Color*</label>
-                    <input type="color" name="bg_color" id="bg_color" value="#93C754" required class="mt-1 block w-full h-10 border border-gray-300 rounded-md focus:ring-primary-500 focus:border-primary-500">
-                </div>
-                <div>
-                    <label for="button_text" class="block text-sm font-medium text-gray-700">Button Text*</label>
-                    <input type="text" name="button_text" id="button_text" value="Enroll Now" required class="mt-1 block w-full p-2 border border-gray-300 rounded-md focus:ring-primary-500 focus:border-primary-500">
-                </div>
-                <div class="md:col-span-2">
-                    <label for="button_link" class="block text-sm font-medium text-gray-700">Button URL</label>
-                    <input type="url" name="button_link" id="button_link" class="mt-1 block w-full p-2 border border-gray-300 rounded-md focus:ring-primary-500 focus:border-primary-500">
-                </div>
-                <div class="flex items-center">
-                    <input type="hidden" name="is_active" value="0">
-                    <input type="checkbox" name="is_active" id="is_active" value="1" {{ old('is_active', 1) ? 'checked' : '' }} class="h-4 w-4 text-primary-600 focus:ring-primary-500 border-gray-300 rounded">
-                    <label for="is_active" class="ml-2 block text-sm text-gray-700">Active</label>
-                </div>
-            </div>
-
-            <div class="mb-4">
-                <label class="block text-sm font-medium text-gray-700">Package Image</label>
-                <input type="file" name="image" id="image" accept="image/*" class="mt-1 block w-full p-2 border border-gray-300 rounded-md focus:ring-primary-500 focus:border-primary-500">
-                <p class="mt-1 text-sm text-gray-500">Recommended size: 800x600px</p>
-            </div>
-
-            <div class="mb-4">
-                <label class="block text-sm font-medium text-gray-700">Features*</label>
-                <div id="features-container" class="space-y-2">
-                    <div class="flex items-center">
-                        <input type="text" name="features[]" required class="flex-1 p-2 border border-gray-300 rounded-md focus:ring-primary-500 focus:border-primary-500">
-                        <button type="button" class="ml-2 text-red-500 hover:text-red-700" onclick="removeFeature(this)">
-                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
-                                <path fill-rule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z" clip-rule="evenodd" />
-                            </svg>
-                        </button>
-                    </div>
-                </div>
-                <button type="button" onclick="addFeature()" class="mt-2 inline-flex items-center px-3 py-1 border border-transparent text-xs font-medium rounded shadow-sm text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500">
-                    Add Feature
-                </button>
-            </div>
-
-            <div class="mb-4">
-                <label for="description" class="block text-sm font-medium text-gray-700">Package Description</label>
-                <textarea name="description" id="description" rows="4" class="mt-1 block w-full p-2 border border-gray-300 rounded-md focus:ring-primary-500 focus:border-primary-500"></textarea>
-            </div>
+            @include('healthversations.admin.coaching._form', ['package' => null])
 
             <div class="flex justify-end space-x-2">
                 <button type="button" class="bg-gray-300 hover:bg-gray-400 text-black px-4 py-2 rounded-md transition duration-200" onclick="toggleModal('addPackageModal')">
@@ -232,81 +178,12 @@
 <!-- Edit Package Modals -->
 @foreach($packages as $package)
 <div id="editPackageModal{{ $package->id }}" class="modal hidden fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 z-50">
-    <div class="bg-white rounded-lg shadow-lg w-11/12 md:w-1/2 p-6 max-h-[90vh] overflow-y-auto">
+    <div class="bg-white rounded-lg shadow-lg w-11/12 md:w-2/3 lg:w-1/2 p-6 max-h-[90vh] overflow-y-auto">
         <h3 class="text-xl font-semibold text-gray-800 mb-4">Edit Coaching Package</h3>
         <form action="{{ route('admin.coaching-packages.update', $package->id) }}" method="POST" enctype="multipart/form-data">
             @csrf
             @method('PUT')
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
-                <div>
-                    <label for="package_name{{ $package->id }}" class="block text-sm font-medium text-gray-700">Package Name*</label>
-                    <input type="text" name="package_name" id="package_name{{ $package->id }}" value="{{ $package->package_name }}" required class="mt-1 block w-full p-2 border border-gray-300 rounded-md focus:ring-primary-500 focus:border-primary-500">
-                </div>
-                <div>
-                    <label for="duration{{ $package->id }}" class="block text-sm font-medium text-gray-700">Duration*</label>
-                    <input type="text" name="duration" id="duration{{ $package->id }}" value="{{ $package->duration }}" required class="mt-1 block w-full p-2 border border-gray-300 rounded-md focus:ring-primary-500 focus:border-primary-500">
-                </div>
-                <div>
-                    <label for="price_usd{{ $package->id }}" class="block text-sm font-medium text-gray-700">Price (USD)*</label>
-                    <input type="number" step="0.01" name="price_usd" id="price_usd{{ $package->id }}" value="{{ $package->price_usd }}" required class="mt-1 block w-full p-2 border border-gray-300 rounded-md focus:ring-primary-500 focus:border-primary-500">
-                </div>
-                <div>
-                    <label for="price_kes{{ $package->id }}" class="block text-sm font-medium text-gray-700">Price (KSH)*</label>
-                    <input type="number" step="0.01" name="price_kes" id="price_kes{{ $package->id }}" value="{{ $package->price_kes }}" required class="mt-1 block w-full p-2 border border-gray-300 rounded-md focus:ring-primary-500 focus:border-primary-500">
-                </div>
-                <div>
-                    <label for="bg_color{{ $package->id }}" class="block text-sm font-medium text-gray-700">Background Color*</label>
-                    <input type="color" name="bg_color" id="bg_color{{ $package->id }}" value="{{ $package->bg_color }}" required class="mt-1 block w-full h-10 border border-gray-300 rounded-md focus:ring-primary-500 focus:border-primary-500">
-                </div>
-                <div>
-                    <label for="button_text{{ $package->id }}" class="block text-sm font-medium text-gray-700">Button Text*</label>
-                    <input type="text" name="button_text" id="button_text{{ $package->id }}" value="{{ $package->button_text }}" required class="mt-1 block w-full p-2 border border-gray-300 rounded-md focus:ring-primary-500 focus:border-primary-500">
-                </div>
-                <div class="md:col-span-2">
-                    <label for="button_link{{ $package->id }}" class="block text-sm font-medium text-gray-700">Button URL</label>
-                    <input type="url" name="button_link" id="button_link{{ $package->id }}" value="{{ $package->button_link }}" class="mt-1 block w-full p-2 border border-gray-300 rounded-md focus:ring-primary-500 focus:border-primary-500">
-                </div>
-                <div class="flex items-center">
-                    <input type="hidden" name="is_active" value="0">
-                    <input type="checkbox" name="is_active" id="is_active{{ $package->id }}" value="1" {{ $package->is_active ? 'checked' : '' }} class="h-4 w-4 text-primary-600 focus:ring-primary-500 border-gray-300 rounded">
-                    <label for="is_active{{ $package->id }}" class="ml-2 block text-sm text-gray-700">Active</label>
-                </div>
-            </div>
-
-            <div class="mb-4">
-                <label class="block text-sm font-medium text-gray-700">Package Image</label>
-                <input type="file" name="image" id="image{{ $package->id }}" accept="image/*" class="mt-1 block w-full p-2 border border-gray-300 rounded-md focus:ring-primary-500 focus:border-primary-500">
-                @if($package->image)
-                <p class="mt-1 text-sm text-gray-500">Current image:</p>
-                <img src="{{ asset('storage/' . $package->image) }}" alt="Current Package Image" class="mt-2 w-32 h-auto rounded">
-                @endif
-            </div>
-
-            <div class="mb-4">
-                <label class="block text-sm font-medium text-gray-700">Features*</label>
-                <div id="features-container-{{ $package->id }}" class="space-y-2">
-                    @foreach($package->features as $index => $feature)
-                    <div class="flex items-center">
-                        <input type="text" name="features[]" value="{{ $feature->feature }}" required class="flex-1 p-2 border border-gray-300 rounded-md focus:ring-primary-500 focus:border-primary-500">
-                        @if($index > 0)
-                        <button type="button" class="ml-2 text-red-500 hover:text-red-700" onclick="removeFeature(this)">
-                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
-                                <path fill-rule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z" clip-rule="evenodd" />
-                            </svg>
-                        </button>
-                        @endif
-                    </div>
-                    @endforeach
-                </div>
-                <button type="button" onclick="addFeature('features-container-{{ $package->id }}')" class="mt-2 inline-flex items-center px-3 py-1 border border-transparent text-xs font-medium rounded shadow-sm text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500">
-                    Add Feature
-                </button>
-            </div>
-
-            <div class="mb-4">
-                <label for="description{{ $package->id }}" class="block text-sm font-medium text-gray-700">Package Description</label>
-                <textarea name="description" id="description{{ $package->id }}" rows="4" class="mt-1 block w-full p-2 border border-gray-300 rounded-md focus:ring-primary-500 focus:border-primary-500">{{ $package->description }}</textarea>
-            </div>
+            @include('healthversations.admin.coaching._form', ['package' => $package])
 
             <div class="flex justify-end space-x-2">
                 <button type="button" class="bg-gray-300 hover:bg-gray-400 text-black px-4 py-2 rounded-md transition duration-200" onclick="toggleModal('editPackageModal{{ $package->id }}')">
@@ -486,7 +363,7 @@
     });
 
     // Feature management functions
-    function addFeature(containerId = 'features-container') {
+    function addFeature(containerId = 'features-container-new') {
         const container = document.getElementById(containerId);
         const div = document.createElement('div');
         div.className = 'flex items-center';

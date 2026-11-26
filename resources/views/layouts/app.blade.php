@@ -68,7 +68,7 @@
     <!-- Stylesheets -->
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Tangerine:wght@400;700&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Tangerine:wght@400;700&family=Poppins:wght@300;400;500;600;700&family=Lora:ital,wght@0,600;0,700;1,500&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ asset('Assets/css/styles.css') }}">
 
     <!-- Swiper JS CSS -->
@@ -243,6 +243,7 @@
                 <li role="none"><a href="{{ url('/') }}" class="hover:text-primary-600 transition-colors focus:outline-none focus:ring-2 focus:ring-primary-600 rounded px-2 py-1" role="menuitem">Home</a></li>
                 <li role="none"><a href="{{ route('all.products') }}" class="hover:text-primary-600 transition-colors focus:outline-none focus:ring-2 focus:ring-primary-600 rounded px-2 py-1" role="menuitem">Products</a></li>
                 <li role="none"><a href="{{ route('ebooks.show') }}" class="hover:text-primary-600 transition-colors focus:outline-none focus:ring-2 focus:ring-primary-600 rounded px-2 py-1" role="menuitem">Ebooks</a></li>
+                <li role="none"><a href="{{ route('coaching.index') }}" class="hover:text-primary-600 transition-colors focus:outline-none focus:ring-2 focus:ring-primary-600 rounded px-2 py-1" role="menuitem">Coaching</a></li>
                 <li role="none"><a href="{{ route('contact.health') }}" class="hover:text-primary-600 transition-colors focus:outline-none focus:ring-2 focus:ring-primary-600 rounded px-2 py-1" role="menuitem">Talk to Us</a></li>
                 <li role="none"><a href="{{ route('about.health') }}" class="hover:text-primary-600 transition-colors focus:outline-none focus:ring-2 focus:ring-primary-600 rounded px-2 py-1" role="menuitem">About Us</a></li>
                 <li role="none"><a href="{{ route('frontend.blogs.index') }}" class="hover:text-primary-600 transition-colors focus:outline-none focus:ring-2 focus:ring-primary-600 rounded px-2 py-1" role="menuitem">Articles</a></li>
@@ -271,6 +272,7 @@
                 <li><a href="{{ url('/') }}" class="block text-gray-800 hover:text-primary-600 transition-colors py-2">Home</a></li>
                 <li><a href="{{ route('all.products') }}" class="block text-gray-800 hover:text-primary-600 transition-colors py-2">Products</a></li>
                 <li><a href="{{ route('ebooks.show') }}" class="block text-gray-800 hover:text-primary-600 transition-colors py-2">Ebooks</a></li>
+                <li><a href="{{ route('coaching.index') }}" class="block text-gray-800 hover:text-primary-600 transition-colors py-2">Coaching</a></li>
                 <li><a href="{{ route('contact.health') }}" class="block text-gray-800 hover:text-primary-600 transition-colors py-2">Talk to Us</a></li>
                 <li><a href="{{ route('frontend.blogs.index') }}" class="block text-gray-800 hover:text-primary-600 transition-colors py-2">Articles</a></li>
                 <li><a href="{{ route('about.health') }}" class="block text-gray-800 hover:text-primary-600 transition-colors py-2">About Us</a></li>

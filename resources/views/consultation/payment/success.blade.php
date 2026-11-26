@@ -10,7 +10,7 @@
         <h3 class="font-semibold mb-2">Consultation Details:</h3>
         <p><strong>Reference:</strong> {{ $consultation->order_reference }}</p>
         <p><strong>Date & Time:</strong> {{ $consultation->consultation_date }} at {{ $consultation->consultation_time }}</p>
-        <p><strong>Type:</strong> {{ App\Models\Consultation::getTypes()[$consultation->type] }}</p>
+        <p><strong>Type:</strong> {{ $consultation->type_label }}</p>
     </div>
 
     <a href="{{ route('home') }}" class="bg-[#93C754] hover:bg-[#7eae47] text-white px-6 py-2 rounded-md">

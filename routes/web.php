@@ -16,6 +16,8 @@ use App\Http\Controllers\CartOrderController;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\CoachingEnrollmentController;
 use App\Http\Controllers\CoachingpackagesController;
+use App\Http\Controllers\CoachingApplicationController;
+use App\Http\Controllers\ConsultationFeeController;
 use App\Http\Controllers\ConsultationController;
 use App\Http\Controllers\ConsultTestimonialController;
 use App\Http\Controllers\ContactController;
@@ -52,7 +54,7 @@ use App\Models\Versationcard;
 // ==================== DEFAULT ROUTE ====================
 Route::get('/', function () {
     $currency = request()->query('currency', 'usd');
-    $coachingpackages = CoachingPackages::with('features')->get();
+    $coachingpackages = CoachingPackages::with('features')->active()->get();
 
     // Alternate between old and new products (old, new, old, new...)
     $allProducts = Product::with('images')->get();
@@ -333,6 +335,15 @@ Route::put('/allproducts/{product}', [ProductController::class, 'update'])->name
     Route::delete('/coaching-packages/{coachingPackage}', [CoachingpackagesController::class, 'destroy'])->name('admin.coaching-packages.destroy');
     Route::post('/coaching-packages/update-order', [CoachingpackagesController::class, 'updateOrder'])->name('admin.coaching-packages.update-order');
 
+    // Coaching applications (from "Apply for Coaching")
+    Route::get('/admin/coaching-applications', [CoachingApplicationController::class, 'index'])->name('admin.coaching-applications.index');
+    Route::put('/admin/coaching-applications/{coachingApplication}', [CoachingApplicationController::class, 'update'])->name('admin.coaching-applications.update');
+    Route::delete('/admin/coaching-applications/{coachingApplication}', [CoachingApplicationController::class, 'destroy'])->name('admin.coaching-applications.destroy');
+
+    // Consultation fees (prices, durations, descriptions on the booking page)
+    Route::get('/admin/consultation-fees', [ConsultationFeeController::class, 'index'])->name('admin.consultation-fees.index');
+    Route::put('/admin/consultation-fees', [ConsultationFeeController::class, 'update'])->name('admin.consultation-fees.update');
+
     // Versation Cards
     Route::get('versationcards', [VersationcardController::class, 'index'])->name("versation.index");
     Route::post('versationcards', [VersationcardController::class, 'store'])->name('versation.store');
@@ -482,6 +493,8 @@ Route::get('/ebook/payment/success', [EbookOrderController::class, 'success'])->
 Route::get('/ebook/payment/fail', [EbookOrderController::class, 'fail'])->name('ebook.payment.fail');
 Route::post('/cart/process-order', [CartOrderController::class, 'process'])->name('cart.order.process');
 Route::post('/coaching/enroll', [CoachingEnrollmentController::class, 'process'])->name('coaching.process');
+Route::get('/coaching', [CoachingApplicationController::class, 'packages'])->name('coaching.index');
+Route::post('/coaching/apply', [CoachingApplicationController::class, 'store'])->middleware('throttle:5,1')->name('coaching.apply');
 Route::post('/consultation/payment/process', [ConsultationController::class, 'processPayment'])->name('consultation.payment.process');
 
 // Public routes (for website visitors)

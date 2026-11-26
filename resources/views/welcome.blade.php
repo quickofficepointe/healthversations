@@ -61,7 +61,7 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Tangerine:wght@400;700&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Tangerine:wght@400;700&family=Poppins:wght@300;400;500;600;700&family=Lora:ital,wght@0,600;0,700;1,500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{{ asset('Assets/css/styles.css') }}">
 
   <!-- Swiper JS CSS -->
@@ -211,6 +211,7 @@
         <li><a href="/" class="hover:text-green-600 transition-colors">Home</a></li>
         <li><a href="{{ route('all.products') }}" class="hover:text-green-600 transition-colors">Products</a></li>
         <li><a href="{{route ('ebooks.show') }}" class="hover:text-green-600 transition-colors">Ebooks</a></li>
+        <li><a href="#coaching" class="hover:text-green-600 transition-colors">Coaching</a></li>
         <li><a href="{{ route('contact.health') }}" class="hover:text-green-600 transition-colors">Talk to Us</a></li>
         <li><a href="{{ route('about.health') }}" class="hover:text-green-600 transition-colors">About Us</a></li>
         <li><a href="{{ route('frontend.blogs.index') }}" class="hover:text-green-600 transition-colors">Articles</a></li>
@@ -238,6 +239,7 @@
         <li><a href="/" class="block text-gray-800 hover:text-green-600">Home</a></li>
         <li><a href="{{ route('all.products') }}" class="block text-gray-800 hover:text-green-600">Products</a></li>
         <li><a href="{{route ('ebooks.show') }}" class="block text-gray-800 hover:text-green-600">Ebooks</a></li>
+        <li><a href="#coaching" class="block text-gray-800 hover:text-green-600">Coaching</a></li>
         <li><a href="{{ route('contact.health') }}" class="block text-gray-800 hover:text-green-600">Talk to Us</a></li>
         <li><a href="{{ route('frontend.blogs.index') }}" class="block text-gray-800 hover:text-green-600">Articles</a></li>
         <li><a href="{{route ('about.health') }}" class="block text-gray-800 hover:text-green-600">About Us</a></li>
@@ -343,6 +345,9 @@
         </div>
       </div>
     </section>
+
+    <!-- Coaching Packages -->
+    @include('frontendviews.coaching._section', ['coachingPackages' => $coachingpackages])
 
     <!-- Real Transformations Section -->
     <section id="real-transformations" class="bg-[#F8F9FA] py-16">

@@ -230,6 +230,15 @@
                     </a>
                 </li>
                 <li>
+                    <a href="{{ route('admin.coaching-applications.index') }}" class="flex items-center px-3 py-3 text-sm rounded-md nav-link {{ request()->routeIs('admin.coaching-applications.*') ? 'active' : '' }}">
+                        <i class="fas fa-user-check mr-3"></i> Coaching Applications
+                        @php $newCoachingApps = \Illuminate\Support\Facades\Schema::hasTable('coaching_applications') ? \App\Models\CoachingApplication::where('status', 'new')->count() : 0; @endphp
+                        @if($newCoachingApps > 0)
+                            <span class="ml-auto bg-orange-500 text-white text-xs rounded-full px-2 py-1" title="New applications">{{ $newCoachingApps }}</span>
+                        @endif
+                    </a>
+                </li>
+                <li>
                     <a href="{{ route('versation.index') }}" class="flex items-center px-3 py-3 text-sm rounded-md nav-link">
                         <i class="fas fa-credit-card mr-3"></i> Versation Cards
                     </a>
@@ -255,6 +264,11 @@
                         <span class="ml-auto bg-red-500 text-white text-xs rounded-full px-2 py-1" id="unreadMessagesCount">
 
                         </span>
+                    </a>
+                </li>
+                <li>
+                    <a href="{{ route('admin.consultation-fees.index') }}" class="flex items-center px-3 py-3 text-sm rounded-md nav-link {{ request()->routeIs('admin.consultation-fees.*') ? 'active' : '' }}">
+                        <i class="fas fa-tags mr-3"></i> Consultation Fees
                     </a>
                 </li>
                 <li>

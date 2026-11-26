@@ -73,32 +73,28 @@ class Consultation extends Model
     const LOCATION_KENYA = 'kenya';
     const LOCATION_INTERNATIONAL = 'international';
 
-    // Fee Structure
-    const FEE_KENYA = 3000;
-    const FEE_INTERNATIONAL = 31;
-    const FEE_PHYSICAL = 5500; // Physical consultation fee
+    // Fees, durations and labels live in consultation_fees (admin: Consultation Fees).
+    // KES charged for international clients = USD price x this rate.
+    const USD_TO_KES = 150;
 
-    public static function getTypes()
+    /**
+     * [type => label]. Pass true to list only types open for booking.
+     */
+    public static function getTypes(bool $activeOnly = false)
     {
-        return [
-            self::TYPE_INITIAL => 'Online Initial Consultation',
-            self::TYPE_FOLLOWUP => 'Online Follow-up Session',
-            self::TYPE_NUTRITION_REVIEW => 'Online Nutrition Plan Review',
-            self::TYPE_SPECIALIZED => 'Online Specialized Consultation',
-            self::TYPE_PHYSICAL => 'Physical Consultation (2 hours)',
-        ];
+        $fees = $activeOnly ? ConsultationFee::active() : ConsultationFee::allKeyed();
+
+        return $fees->mapWithKeys(fn ($fee) => [$fee->type => $fee->label])->all();
+    }
+
+    public function feeConfig(): ConsultationFee
+    {
+        return ConsultationFee::forType($this->type);
     }
 
     public function getDuration()
     {
-        return match($this->type) {
-            self::TYPE_PHYSICAL => '2 hours',
-            self::TYPE_INITIAL => '60 minutes',
-            self::TYPE_SPECIALIZED => '60 minutes',
-            self::TYPE_NUTRITION_REVIEW => '45 minutes',
-            self::TYPE_FOLLOWUP => '30 minutes',
-            default => '60 minutes'
-        };
+        return $this->feeConfig()->duration_label;
     }
 
     public function user()
@@ -121,40 +117,45 @@ class Consultation extends Model
 
     public function calculateFee()
     {
+        $config = $this->feeConfig();
+
         if ($this->type === self::TYPE_PHYSICAL) {
-            $this->fee = self::FEE_PHYSICAL;
+            $this->fee = $config->price_kes;
             $this->usd_equivalent = null;
             $this->location = self::LOCATION_KENYA; // Force local location
         } elseif ($this->location === self::LOCATION_KENYA) {
-            $this->fee = self::FEE_KENYA;
+            $this->fee = $config->price_kes;
             $this->usd_equivalent = null;
         } else {
-            $this->fee = self::FEE_INTERNATIONAL * 150;
-            $this->usd_equivalent = self::FEE_INTERNATIONAL;
+            $usd = $config->price_usd ?: round($config->price_kes / self::USD_TO_KES, 2);
+            $this->fee = $usd * self::USD_TO_KES;
+            $this->usd_equivalent = $usd;
         }
     }
 
+    /**
+     * What this booking costs, from the fee saved when it was booked,
+     * so later price changes don't rewrite past bookings.
+     */
     public function getDisplayAmountAttribute()
     {
-        if ($this->type === self::TYPE_PHYSICAL) {
+        if ($this->fee === null) {
+            $this->calculateFee();
+        }
+
+        if ($this->type !== self::TYPE_PHYSICAL && $this->location === self::LOCATION_INTERNATIONAL && $this->usd_equivalent) {
             return [
-                'amount' => self::FEE_PHYSICAL,
-                'currency' => 'KES',
-                'formatted' => 'Ksh ' . number_format(self::FEE_PHYSICAL)
-            ];
-        } elseif ($this->location === self::LOCATION_KENYA) {
-            return [
-                'amount' => self::FEE_KENYA,
-                'currency' => 'KES',
-                'formatted' => 'Ksh ' . number_format(self::FEE_KENYA)
-            ];
-        } else {
-            return [
-                'amount' => self::FEE_INTERNATIONAL,
+                'amount' => (float) $this->usd_equivalent,
                 'currency' => 'USD',
-                'formatted' => '$' . number_format(self::FEE_INTERNATIONAL, 2)
+                'formatted' => '$' . number_format($this->usd_equivalent, 2),
             ];
         }
+
+        return [
+            'amount' => (float) $this->fee,
+            'currency' => 'KES',
+            'formatted' => 'Ksh ' . number_format($this->fee),
+        ];
     }
 
     public function getTypeLabelAttribute()
@@ -186,7 +187,7 @@ class Consultation extends Model
 
     public static function isTimeSlotAvailable($date, $time, $type)
     {
-        $duration = $type === self::TYPE_PHYSICAL ? 120 : 60;
+        $duration = ConsultationFee::forType($type)->duration_minutes ?: 60;
 
         $blockedSlot = BlockedSlot::where('blocked_date', $date)
             ->where(function($query) use ($time, $duration) {

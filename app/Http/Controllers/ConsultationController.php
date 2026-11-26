@@ -21,9 +21,9 @@ class ConsultationController extends Controller
 
     public function create()
     {
-        $consultationTypes = Consultation::getTypes();
         return view('frontendviews.consultation.index', [
-            'consultationTypes' => $consultationTypes,
+            'consultationTypes' => Consultation::getTypes(true),
+            'fees' => \App\Models\ConsultationFee::active(),
         ]);
     }
 
@@ -49,7 +49,7 @@ class ConsultationController extends Controller
             'name' => 'required|string|max:100',
             'email' => 'required|email|max:100',
             'phone' => 'required|string|max:20',
-            'type' => 'required|in:initial,followup,nutrition_review,specialized,physical',
+            'type' => 'required|in:' . implode(',', array_keys(Consultation::getTypes(true))),
             'consultation_date' => 'required|date|after_or_equal:today',
             'consultation_time' => 'required|date_format:H:i',
             'health_concerns' => 'required|string|max:1000',
@@ -112,31 +112,13 @@ class ConsultationController extends Controller
 
         $consultation->save();
 
-        // Type labels
-        $typeLabels = [
-            'initial' => 'Initial Consultation',
-            'followup' => 'Follow-up Consultation',
-            'nutrition_review' => 'Nutrition Review',
-            'specialized' => 'Specialized Consultation',
-            'physical' => 'Physical Consultation (2 hours)'
-        ];
+        $typeLabel = $consultation->type_label;
 
-        $typeLabel = $typeLabels[$consultation->type];
-
-        // Set amount for response
-        if ($consultation->type === Consultation::TYPE_PHYSICAL) {
-            $displayAmount = Consultation::FEE_PHYSICAL;
-            $displayCurrency = 'KES';
-            $amountDisplay = 'KES ' . number_format(Consultation::FEE_PHYSICAL);
-        } elseif ($consultation->location === Consultation::LOCATION_KENYA) {
-            $displayAmount = Consultation::FEE_KENYA;
-            $displayCurrency = 'KES';
-            $amountDisplay = 'KES ' . number_format(Consultation::FEE_KENYA);
-        } else {
-            $displayAmount = Consultation::FEE_INTERNATIONAL;
-            $displayCurrency = 'USD';
-            $amountDisplay = '$' . number_format(Consultation::FEE_INTERNATIONAL, 2);
-        }
+        // Amount for the response and emails, from the fee just saved
+        $amount = $consultation->display_amount;
+        $displayAmount = $amount['amount'];
+        $displayCurrency = $amount['currency'];
+        $amountDisplay = $amount['formatted'];
 
         // Physical consultation location info
         $physicalLocationInfo = $consultation->type === Consultation::TYPE_PHYSICAL
@@ -266,16 +248,9 @@ Created: " . $consultation->created_at->format('F j, Y g:i A') . "
 
     private function prepareIveriData(Consultation $consultation)
     {
-        if ($consultation->type === Consultation::TYPE_PHYSICAL) {
-            $amount = Consultation::FEE_PHYSICAL;
-            $currency = 'KES';
-        } elseif ($consultation->location === Consultation::LOCATION_KENYA) {
-            $amount = Consultation::FEE_KENYA;
-            $currency = 'KES';
-        } else {
-            $amount = Consultation::FEE_INTERNATIONAL;
-            $currency = 'USD';
-        }
+        $display = $consultation->display_amount;
+        $amount = $display['amount'];
+        $currency = $display['currency'];
 
         $orderId = 'CONS-' . $consultation->id . '-' . Str::random(6);
         $time = time();

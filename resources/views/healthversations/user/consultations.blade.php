@@ -25,7 +25,7 @@
                             {{ \Carbon\Carbon::parse($consultation->consultation_date)->format('M d, Y') }}
                             at {{ substr($consultation->consultation_time, 0, 5) }}
                         </td>
-                        <td class="px-6 py-4 text-sm text-gray-900">{{ $consultation->display_amount ?? 'KES ' . number_format($consultation->fee, 2) }}</td>
+                        <td class="px-6 py-4 text-sm text-gray-900">{{ $consultation->display_amount['formatted'] }}</td>
                         <td class="px-6 py-4">
                             <span class="status-badge status-{{ in_array($consultation->payment_status, ['paid', 'completed']) ? 'completed' : (in_array($consultation->payment_status, ['failed', 'cancelled']) ? 'cancelled' : 'pending') }}">
                                 {{ ucfirst($consultation->payment_status ?? 'unpaid') }}

@@ -199,6 +199,7 @@
                 </h2>
                 <div class="space-y-4">
                     @foreach($consultationTypes as $value => $label)
+                    @php $cfg = $fees[$value]; @endphp
                     <label class="consultation-type-card block cursor-pointer">
                         <input type="radio" name="type" value="{{ $value }}" class="sr-only peer"
                                {{ old('type', App\Models\Consultation::TYPE_PHYSICAL) == $value ? 'checked' : '' }} required>
@@ -222,47 +223,16 @@
                                         </div>
                                         <h3 class="font-semibold text-lg text-[#0A4040]">{{ $label }}</h3>
                                     </div>
-                                    <p class="text-sm text-gray-600">
-                                        @switch($value)
-                                            @case('physical')
-                                                In-person consultation at our Nairobi office (Trio complex behind garden city off Thika road).
-                                                Comprehensive health assessment, physical examination, and personalized recommendations.
-                                                <strong class="text-[#0A4040]">Includes a 2-hour dedicated session with our expert.</strong>
-                                                @break
-                                            @case('initial')
-                                                Comprehensive health assessment including medical history, lifestyle review, and personalized recommendations via video call. (60 min)
-                                                @break
-                                            @case('followup')
-                                                Progress review session to track improvements and adjust your wellness plan via video call. (30 min)
-                                                @break
-                                            @case('nutrition_review')
-                                                In-depth nutrition analysis with customized meal planning guidance via video call. (45 min)
-                                                @break
-                                            @case('specialized')
-                                                Focused consultation for specific health conditions including gut health, weight loss, or metabolic issues via video call. (60 min)
-                                                @break
-                                        @endswitch
-                                    </p>
+                                    <p class="text-sm text-gray-600">{{ $cfg->description }}</p>
                                 </div>
                                 <div class="text-right">
-                                    <span class="bg-[#93C754] text-white text-xs px-3 py-1 rounded-full whitespace-nowrap">
-                                        @switch($value)
-                                            @case('physical') 2 hours @break
-                                            @case('initial') 60 min @break
-                                            @case('followup') 30 min @break
-                                            @case('nutrition_review') 45 min @break
-                                            @case('specialized') 60 min @break
-                                        @endswitch
-                                    </span>
+                                    <span class="bg-[#93C754] text-white text-xs px-3 py-1 rounded-full whitespace-nowrap">{{ $cfg->duration_label }}</span>
                                     <p class="text-lg font-bold text-[#52823C] mt-2 fee-display" data-type="{{ $value }}">
-                                        @if($value === 'physical')
-                                            Ksh 5,500
-                                        @elseif($value === 'initial')
-                                            <span class="online-fee-kenya">Ksh 3,000</span>
-                                            <span class="online-fee-int" style="display: none;">$31</span>
+                                        @if($cfg->isPhysical())
+                                            Ksh {{ number_format($cfg->price_kes) }}
                                         @else
-                                            <span class="online-fee-kenya">Ksh 3,000</span>
-                                            <span class="online-fee-int" style="display: none;">$31</span>
+                                            <span class="online-fee-kenya">Ksh {{ number_format($cfg->price_kes) }}</span>
+                                            <span class="online-fee-int" style="display: none;">${{ rtrim(rtrim(number_format($cfg->price_usd ?: $cfg->price_kes / App\Models\Consultation::USD_TO_KES, 2), '0'), '.') }}</span>
                                         @endif
                                     </p>
                                 </div>
@@ -345,11 +315,11 @@
                     <div class="flex justify-between items-center">
                         <span class="text-gray-600">Consultation Fee:</span>
                         <span class="text-2xl font-bold text-[#52823C]" id="dynamic-fee">
-                            Ksh 5,500
+                            Ksh {{ number_format(($fees[App\Models\Consultation::TYPE_PHYSICAL] ?? $fees->first())->price_kes) }}
                         </span>
                     </div>
                     <div class="text-xs text-gray-500 mt-2" id="fee-note">
-                        Physical consultation includes 2 hours of dedicated time with our expert at our Nairobi office.
+                        Physical consultation includes {{ ($fees[App\Models\Consultation::TYPE_PHYSICAL] ?? $fees->first())->duration_label }} of dedicated time with our expert at our Nairobi office.
                     </div>
                 </div>
 
@@ -525,6 +495,18 @@ document.addEventListener('DOMContentLoaded', function() {
     const dateInput = document.getElementById('consultation_date');
     const timeSelect = document.getElementById('consultation_time');
 
+    // Prices per type, set by the admin under Consultation Fees
+    @php
+        $feesForJs = $fees->map(fn ($f) => [
+            'kes' => $f->price_kes,
+            'usd' => $f->price_usd ?: round($f->price_kes / App\Models\Consultation::USD_TO_KES, 2),
+            'duration' => $f->duration_label,
+        ]);
+    @endphp
+    const FEES = @json($feesForJs);
+    const fmtKes = (n) => 'Ksh ' + Number(n).toLocaleString('en-KE', { maximumFractionDigits: 0 });
+    const fmtUsd = (n) => '$' + Number(n).toFixed(2);
+
     // Update fee display based on consultation type and location
     function updateFeeDisplay() {
         const selectedType = document.querySelector('input[name="type"]:checked')?.value;
@@ -532,19 +514,19 @@ document.addEventListener('DOMContentLoaded', function() {
         const isKenya = locationSelect?.value === 'kenya';
 
         if (isPhysical) {
-            dynamicFee.textContent = 'Ksh 5,500';
-            feeNote.innerHTML = 'Physical consultation includes 2 hours of dedicated time with our expert at our Nairobi office.';
+            dynamicFee.textContent = fmtKes(FEES[selectedType].kes);
+            feeNote.innerHTML = 'Physical consultation includes ' + FEES[selectedType].duration + ' of dedicated time with our expert at our Nairobi office.';
             // Hide location for physical consultations
             if (locationField) locationField.style.display = 'none';
             if (timezoneField) timezoneField.style.display = 'none';
         } else {
             if (locationField) locationField.style.display = 'block';
             if (isKenya) {
-                dynamicFee.textContent = 'Ksh 3,000';
+                dynamicFee.textContent = fmtKes(FEES[selectedType].kes);
                 if (timezoneField) timezoneField.classList.add('hidden');
                 feeNote.innerHTML = 'Online consultation via video call. Link will be sent after payment confirmation.';
             } else {
-                dynamicFee.textContent = '$31.00';
+                dynamicFee.textContent = fmtUsd(FEES[selectedType].usd);
                 if (timezoneField) timezoneField.classList.remove('hidden');
                 feeNote.innerHTML = 'International online consultation via video call. Timezone adjusted for your convenience.';
             }

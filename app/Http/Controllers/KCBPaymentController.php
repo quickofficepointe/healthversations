@@ -57,6 +57,11 @@ class KCBPaymentController extends Controller
                 throw new \Exception('Failed to create order record');
             }
 
+            // Charge the fee saved on the booking, never the amount sent by the browser
+            if ($order instanceof Consultation && $order->fee > 0) {
+                $amount = (float) $order->fee;
+            }
+
             $paymentData = [
                 'phone_number' => $request->phone_number,
                 'amount' => $amount,

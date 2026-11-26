@@ -9,7 +9,12 @@ class CoachingPackages extends Model
 {
     protected $fillable = [
         'package_name',
+        'subtitle',
         'duration',
+        'duration_note',
+        'description',
+        'features_heading',
+        'badge',
         'price_usd',
         'price_kes',
         'bg_color',
@@ -22,7 +27,17 @@ class CoachingPackages extends Model
 
     public function features(): HasMany
     {
-        return $this->hasMany(PackageFeatures::class, 'coachingpackage_id');
+        return $this->hasMany(PackageFeatures::class, 'coachingpackage_id')->orderBy('sort_order')->orderBy('id');
+    }
+
+    public function scopeActive($query)
+    {
+        return $query->where('is_active', true)->orderBy('sort_order')->orderBy('id');
+    }
+
+    public function applications(): HasMany
+    {
+        return $this->hasMany(CoachingApplication::class, 'coaching_package_id');
     }
 
     // Method to format price based on currency
