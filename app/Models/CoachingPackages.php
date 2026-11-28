@@ -15,6 +15,8 @@ class CoachingPackages extends Model
         'description',
         'features_heading',
         'badge',
+        'inclusions',
+        'payment_note',
         'price_usd',
         'price_kes',
         'bg_color',
@@ -28,6 +30,14 @@ class CoachingPackages extends Model
     public function features(): HasMany
     {
         return $this->hasMany(PackageFeatures::class, 'coachingpackage_id')->orderBy('sort_order')->orderBy('id');
+    }
+
+    /**
+     * "What's included" items, one per line in the admin form.
+     */
+    public function getInclusionListAttribute(): array
+    {
+        return array_values(array_filter(array_map('trim', preg_split('/\R/', (string) $this->inclusions))));
     }
 
     public function scopeActive($query)

@@ -58,8 +58,24 @@
             </ul>
           @endif
 
+          @if($package->inclusion_list)
+            <div class="rounded-2xl bg-white/80 border border-[#E4EFCF] px-5 py-4 mb-8">
+              <p class="text-center text-sm font-bold tracking-[0.18em] uppercase text-[#0A4040] mb-3">What's included</p>
+              <ul class="space-y-2 text-sm text-gray-700">
+                @foreach($package->inclusion_list as $item)
+                  <li class="flex items-start gap-2.5"><i class="fas fa-leaf text-[#93C754] mt-1 text-xs" aria-hidden="true"></i><span>{{ $item }}</span></li>
+                @endforeach
+              </ul>
+            </div>
+          @endif
+
           <div class="mt-auto text-center space-y-4 relative z-10">
-            <div class="bg-[#0A4040] text-white rounded-2xl py-3 px-6 text-3xl font-extrabold tracking-tight">KSh {{ number_format($package->price_kes) }}</div>
+            <div>
+              <div class="bg-[#0A4040] text-white rounded-2xl py-3 px-6 text-3xl font-extrabold tracking-tight">KSh {{ number_format($package->price_kes) }}</div>
+              @if($package->payment_note)
+                <p class="mt-2 text-sm font-medium text-[#52823C]"><i class="fas fa-wallet mr-1" aria-hidden="true"></i>{{ $package->payment_note }}</p>
+              @endif
+            </div>
             @if($package->button_link)
               <a href="{{ $package->button_link }}" class="hv-apply-btn">{{ $package->button_text ?: 'Apply for Coaching' }} <span aria-hidden="true">&rarr;</span></a>
             @else
@@ -130,7 +146,7 @@
       </fieldset>
       <p id="coachingApplyError" class="hidden text-sm text-red-600"></p>
       <button type="submit" class="hv-apply-btn w-full">Send Application <span aria-hidden="true">&rarr;</span></button>
-      <p class="text-xs text-gray-400 text-center">No payment now. We'll talk first to make sure the programme is right for you.</p>
+      <p class="text-xs text-gray-400 text-center">No payment now. We'll talk first to make sure the programme is right for you, and agree a payment plan that suits you.</p>
     </form>
   </div>
 </div>

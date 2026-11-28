@@ -59,6 +59,17 @@
     </button>
 </div>
 
+<div class="mb-4">
+    <label for="inclusions_{{ $sfx }}" class="block text-sm font-medium text-gray-700">What's included (one per line)</label>
+    <textarea name="inclusions" id="inclusions_{{ $sfx }}" rows="4" maxlength="2000" placeholder="Weekly 45-minute coaching calls&#10;Personalised meal plans&#10;WhatsApp support between sessions" class="{{ $input }}">{{ $p->inclusions ?? '' }}</textarea>
+    <p class="mt-1 text-xs text-gray-500">Shown on the card under "What's included". Leave empty to hide.</p>
+</div>
+
+<div class="mb-4">
+    <label for="payment_note_{{ $sfx }}" class="block text-sm font-medium text-gray-700">Payment note (under the price)</label>
+    <input type="text" name="payment_note" id="payment_note_{{ $sfx }}" maxlength="120" value="{{ $p->payment_note ?? '' }}" placeholder="Instalment plans available · M-Pesa or bank transfer" class="{{ $input }}">
+</div>
+
 <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
     <div>
         <label for="button_text_{{ $sfx }}" class="block text-sm font-medium text-gray-700">Button text*</label>
