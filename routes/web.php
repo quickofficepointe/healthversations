@@ -420,11 +420,12 @@ Route::post('store/testimonial', [TestmonyController::class, 'store'])->name('te
 
 // Product & Package Views
 Route::get('/product/{slug}', [ProductController::class, 'show'])->name('product.show');
-Route::get('/packages/{slug}', [PackageController::class, 'show'])->name('packages.show');
-Route::get('/healthversations/packages', [PackageController::class, 'allpackages'])->name('premiumpackages');
+// Old wellness packages are retired; their pages now send visitors to the coaching programmes.
+Route::permanentRedirect('/packages/{slug}', '/coaching')->name('packages.show');
+Route::permanentRedirect('/healthversations/packages', '/coaching')->name('premiumpackages');
 Route::get('/healthversations/products', [ProductController::class, 'allproducts'])->name('all.products');
-Route::get('/premium-packages', [PackageController::class, 'premiumpackages'])->name('packages.premium');
-Route::get('/all-packages', [PackageController::class, 'allpackages'])->name('packages.all');
+Route::permanentRedirect('/premium-packages', '/coaching')->name('packages.premium');
+Route::permanentRedirect('/all-packages', '/coaching')->name('packages.all');
 
 // Content Pages
 Route::get('/articles', [BlogController::class,'blogview'])->name('article.versation');
