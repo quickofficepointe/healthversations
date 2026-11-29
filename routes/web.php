@@ -46,7 +46,6 @@ use App\Models\Blog;
 use App\Models\blogcategory;
 use App\Models\CoachingPackages;
 use App\Models\ConsultTestimonial;
-use App\Models\Package;
 use App\Models\Testmony;
 use App\Models\Versationcard;
 // ==================== DEFAULT ROUTE ====================
@@ -79,7 +78,6 @@ Route::get('/', function () {
         }
     }
 
-    $packages = Package::all();
     $cards = Versationcard::all();
     $banners = Banner::active()->ordered()->get();
 
@@ -119,7 +117,6 @@ Route::get('/', function () {
 
     return view('welcome', compact(
         'products',
-        'packages',
         'cards',
         'banners',
         'testimonials',

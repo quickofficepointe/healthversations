@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Package;
 use App\Models\Product;
 use App\Models\Review;
 use Illuminate\Http\Request;
