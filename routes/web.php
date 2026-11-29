@@ -27,7 +27,6 @@ use App\Http\Controllers\EbookOrderController;
 use App\Http\Controllers\FaqController;
 use App\Http\Controllers\ManualorderController;
 use App\Http\Controllers\NewsletterController;
-use App\Http\Controllers\PackagecategoryController;
 use App\Http\Controllers\PackageController;
 use App\Http\Controllers\PrivacypolicyController;
 use App\Http\Controllers\ProductcategoryController;
@@ -292,20 +291,6 @@ Route::put('/allproducts/{product}', [ProductController::class, 'update'])->name
 
     // Product Variants (Manage Variants modal)
     Route::post('/admin/products/{product}/variants', [ProductController::class, 'saveVariants'])->name('products.variants.save');
-
-    // Package Categories
-    Route::get('packagecategories', [PackagecategoryController::class, 'index'])->name('packagecategories.index');
-    Route::post('packagecategories', [PackagecategoryController::class, 'store'])->name('packagecategories.store');
-    Route::get('packagecategories/{id}', [PackagecategoryController::class, 'show'])->name('packagecategories.show');
-    Route::put('packagecategories/{id}', [PackagecategoryController::class, 'update'])->name('packagecategories.update');
-    Route::delete('packagecategories/{id}', [PackagecategoryController::class, 'destroy'])->name('packagecategories.destroy');
-
-    // Packages
-    Route::get('all/packages', [PackageController::class, 'index'])->name('packages.index');
-    Route::get('packages/create', [PackageController::class, 'create'])->name('packages.create');
-    Route::post('post/packages', [PackageController::class, 'store'])->name('packages.store');
-    Route::put('packages/{package}', [PackageController::class, 'update'])->name('packages.update');
-    Route::delete('destroy/packages/{id?}', [PackageController::class, 'destroy'])->name('packages.destroy');
 
     // Orders Management
      Route::get('consultationorders/', [ConsultationController::class, 'show'])->name('admin.const-orders.index');
