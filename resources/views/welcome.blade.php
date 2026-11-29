@@ -657,22 +657,23 @@
 </section>
 
     <!-- Consultation CTA -->
+    @php $consultFrom = App\Models\ConsultationFee::active()->min('price_kes'); @endphp
     <section class="py-12 bg-gradient-to-b from-white to-gray-50">
       <div class="container mx-auto px-4">
         <div class="max-w-3xl mx-auto text-center p-8 rounded-xl shadow-sm border border-gray-200 bg-white">
           <div class="bg-red-100 text-red-600 inline-block px-4 py-1 rounded-full text-sm font-semibold mb-4">
-            🎯 Limited Time Offer
+            🩺 One-on-One Expert Consultation
           </div>
           <h2 class="text-2xl md:text-3xl font-bold text-[#0A4040] mb-4">
             Not sure which program is right for you?
           </h2>
           <p class="text-lg text-gray-600 mb-8 max-w-2xl mx-auto leading-relaxed">
-            Schedule a free consultation with our health experts to find the perfect solution for your needs. <span class="font-bold text-red-500">Plus get 20% OFF your first purchase!</span>
+            Book a paid consultation with our health experts, online or in person, and get a personalised plan for your needs{!! $consultFrom ? ', from <span class="font-bold text-[#0A4040]">KSh ' . number_format($consultFrom) . '</span>' : '' !!}. <span class="font-bold text-red-500">Plus get 20% OFF your first purchase!</span>
           </p>
           <div class="flex flex-col sm:flex-row justify-center gap-4">
             <a href="{{ route('consultations.create') }}"
                class="inline-flex items-center justify-center bg-[#0A4040] hover:bg-[#072b2b] text-white px-8 py-4 rounded-lg font-bold text-lg transition-all duration-300 transform hover:scale-105 shadow-md hover:shadow-lg">
-              Book Your Free Consultation
+              Book a Paid Consultation
               <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 ml-2" viewBox="0 0 20 20" fill="currentColor">
                 <path fill-rule="evenodd" d="M10.293 5.293a1 1 0 011.414 0l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414-1.414L12.586 11H5a1 1 0 110-2h7.586l-2.293-2.293a1 1 0 010-1.414z" clip-rule="evenodd" />
               </svg>
