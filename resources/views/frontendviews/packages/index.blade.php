@@ -364,7 +364,7 @@
                 <a href="{{ route('contact.health') }}"
                    class="inline-flex items-center justify-center border-2 border-white text-white px-8 py-3 rounded-xl font-bold hover:bg-white hover:text-[#0A4040] transition-all">
                     <i class="fas fa-comments mr-2"></i>
-                    Free Consultation
+                    Talk to Us
                 </a>
             </div>
         </div>
