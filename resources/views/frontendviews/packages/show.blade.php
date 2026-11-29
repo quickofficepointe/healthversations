@@ -34,7 +34,7 @@
     "@type": "Brand",
     "name": "Health Versations"
   },
-  "category": "{{ addslashes($package->category->name ?? 'Wellness') }}",
+  "category": "{{ addslashes($package->category_name ?? 'Wellness') }}",
   "keywords": "{{ addslashes($package->package_tags) }}",
   "url": "{{ url()->current() }}",
   "offers": {
@@ -161,7 +161,7 @@
                         <div class="mb-4">
                             <span class="inline-flex items-center bg-[#93C754]/20 text-[#0A4040] text-sm font-semibold px-3 py-1 rounded-full">
                                 <i class="fas fa-tag mr-1 text-xs"></i>
-                                {{ $package->category->name ?? 'Wellness Package' }}
+                                {{ $package->category_name ?? 'Wellness Package' }}
                             </span>
                         </div>
 

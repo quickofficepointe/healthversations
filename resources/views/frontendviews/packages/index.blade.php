@@ -28,22 +28,14 @@
   "name": "Premium Health Packages",
   "description": "Expertly curated wellness packages for optimal health",
   "url": "{{ route('premiumpackages') }}",
-  "numberOfItems": {{ $termsandconditions->count() }},
+  "numberOfItems": {{ $packages->count() }},
   "itemListElement": [
-    @foreach($termsandconditions as $index => $terms)
+    @foreach($packages as $index => $package)
     {
       "@type": "ListItem",
       "position": {{ $index + 1 }},
-      "item": {
-        "@type": "Product",
-        "name": "{{ addslashes(Str::limit($terms->terms, 50)) }}",
-        "description": "Premium wellness package for health transformation",
-        "offers": {
-          "@type": "Offer",
-          "priceCurrency": "KES",
-          "availability": "https://schema.org/InStock"
-        }
-      }
+      "url": "{{ route('packages.show', $package->slug) }}",
+      "name": {!! json_encode($package->package_name) !!}
     }@if(!$loop->last),@endif
     @endforeach
   ]
@@ -126,7 +118,7 @@
             <li class="text-gray-600 font-medium" aria-current="page">Premium Packages</li>
         </ol>
     </div>
-</section>
+</nav>
 
 <!-- Packages Grid Section -->
 <section id="premium-packages" class="py-16 bg-gray-50">
@@ -146,68 +138,36 @@
             </p>
         </div>
 
-        @if($termsandconditions->count() > 0)
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                @foreach($termsandconditions as $index => $terms)
-                @php
-                    $bgColor = $terms->bg_color ?? '#0A4040';
-                    $textColor = $terms->text_color ?? 'white';
-                    $features = [
-                        'Personalized nutrition plan',
-                        'Weekly coaching sessions',
-                        'Progress tracking',
-                        'Recipe library access',
-                        '24/7 support'
-                    ];
-                    $packageFeatures = array_slice($features, 0, rand(3, 5));
-                @endphp
-                <div class="group bg-white rounded-2xl shadow-lg overflow-hidden hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-2">
-                    <!-- Package Header -->
-                    <div class="p-6 text-center" style="background-color: {{ $bgColor }}">
-                        <div class="inline-flex items-center justify-center w-16 h-16 bg-white/20 rounded-full mb-4">
-                            @if($index == 0)
-                                <i class="fas fa-crown text-2xl text-yellow-300"></i>
-                            @elseif($index == 1)
-                                <i class="fas fa-heartbeat text-2xl"></i>
-                            @else
-                                <i class="fas fa-leaf text-2xl"></i>
-                            @endif
-                        </div>
-                        <h3 class="text-xl font-bold mb-2" style="color: {{ $textColor }}">
-                            {{ Str::limit($terms->terms, 50) }}
+        @if($packages->count() > 0)
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 {{ $packages->count() >= 3 ? 'lg:grid-cols-3' : 'max-w-4xl mx-auto' }}">
+                @foreach($packages as $package)
+                <article class="group bg-white rounded-2xl shadow-lg overflow-hidden hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-2 flex flex-col">
+                    <a href="{{ route('packages.show', $package->slug) }}" class="block aspect-[4/3] bg-[#0A4040]/10 overflow-hidden">
+                        @if($package->package_image)
+                            <img src="{{ asset('storage/' . $package->package_image) }}" alt="{{ $package->package_name }}" loading="lazy"
+                                 class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                        @else
+                            <div class="w-full h-full flex items-center justify-center"><i class="fas fa-leaf text-5xl text-[#93C754]"></i></div>
+                        @endif
+                    </a>
+
+                    <div class="p-6 flex flex-col flex-1">
+                        @if($package->category_name)
+                            <span class="text-xs font-semibold uppercase tracking-wide text-[#52823C] mb-2">{{ $package->category_name }}</span>
+                        @endif
+                        <h3 class="text-xl font-bold text-[#0A4040] mb-3">
+                            <a href="{{ route('packages.show', $package->slug) }}" class="hover:text-[#52823C]">{{ $package->package_name }}</a>
                         </h3>
-                        <div class="w-12 h-0.5 bg-white/50 mx-auto my-3"></div>
-                        <p class="text-sm opacity-90" style="color: {{ $textColor }}">
-                            {{ $index == 0 ? 'Most Popular' : ($index == 1 ? 'Best Value' : 'Comprehensive Care') }}
-                        </p>
-                    </div>
+                        <p class="text-gray-600 text-sm leading-relaxed mb-6">{{ Str::limit($package->plain_description, 180) }}</p>
 
-                    <!-- Package Content -->
-                    <div class="p-6">
-                        <!-- Price -->
-                        <div class="text-center mb-6">
-                            <span class="text-3xl font-bold text-[#0A4040]">Call for Price</span>
-                            <p class="text-sm text-gray-500 mt-1">Customized to your needs</p>
-                        </div>
 
-                        <!-- Features List -->
-                        <ul class="space-y-3 mb-8">
-                            @foreach($packageFeatures as $feature)
-                            <li class="flex items-center text-gray-600 text-sm">
-                                <i class="fas fa-check-circle text-[#93C754] mr-3 flex-shrink-0"></i>
-                                <span>{{ $feature }}</span>
-                            </li>
-                            @endforeach
-                        </ul>
-
-                        <!-- CTA Button -->
-                        <a href="{{ route('custompackages.create') }}"
-                           class="block text-center bg-[#93C754] text-white py-3 rounded-xl font-semibold hover:bg-[#7eae47] transition-all group-hover:shadow-lg">
-                            Get This Package
-                            <i class="fas fa-arrow-right ml-2 group-hover:translate-x-1 transition-transform"></i>
+                        <a href="{{ route('packages.show', $package->slug) }}"
+                           class="mt-auto block text-center bg-[#93C754] text-white py-3 rounded-xl font-semibold hover:bg-[#7eae47] transition-all group-hover:shadow-lg">
+                            View Package
+                            <i class="fas fa-arrow-right ml-2"></i>
                         </a>
                     </div>
-                </div>
+                </article>
                 @endforeach
             </div>
         @else
@@ -272,76 +232,26 @@
     </div>
 </section>
 
-<!-- Testimonials Section -->
+<!-- Client results: link to real, approved testimonials -->
 <section class="py-16 bg-gray-50">
     <div class="container mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="text-center max-w-3xl mx-auto mb-12">
+        <div class="max-w-3xl mx-auto text-center bg-white rounded-2xl shadow-lg p-8 md:p-10">
             <div class="inline-block bg-[#93C754]/10 rounded-full px-4 py-1 mb-4">
                 <span class="text-[#0A4040] text-sm font-semibold">Client Success</span>
             </div>
-            <h2 class="text-3xl md:text-4xl font-bold text-gray-900 mb-4">
-                What Our Clients Say
-            </h2>
-            <div class="w-24 h-1 bg-gradient-to-r from-[#93C754] to-[#0A4040] mx-auto mb-6 rounded-full"></div>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
-            <div class="bg-white rounded-2xl shadow-lg p-6 hover:shadow-xl transition">
-                <div class="flex text-yellow-400 mb-4">
-                    <i class="fas fa-star"></i>
-                    <i class="fas fa-star"></i>
-                    <i class="fas fa-star"></i>
-                    <i class="fas fa-star"></i>
-                    <i class="fas fa-star"></i>
-                </div>
-                <p class="text-gray-600 mb-4">"The premium package transformed my health completely. Lost 15kg and regained my energy!"</p>
-                <div class="flex items-center">
-                    <div class="w-10 h-10 bg-[#93C754]/20 rounded-full flex items-center justify-center mr-3">
-                        <i class="fas fa-user text-[#0A4040]"></i>
-                    </div>
-                    <div>
-                        <h4 class="font-semibold text-gray-800">Sarah M.</h4>
-                        <p class="text-xs text-gray-500">Weight Loss Success</p>
-                    </div>
-                </div>
-            </div>
-            <div class="bg-white rounded-2xl shadow-lg p-6 hover:shadow-xl transition">
-                <div class="flex text-yellow-400 mb-4">
-                    <i class="fas fa-star"></i>
-                    <i class="fas fa-star"></i>
-                    <i class="fas fa-star"></i>
-                    <i class="fas fa-star"></i>
-                    <i class="fas fa-star"></i>
-                </div>
-                <p class="text-gray-600 mb-4">"Finally healed my gut issues after years of struggling. The personalized approach made all the difference."</p>
-                <div class="flex items-center">
-                    <div class="w-10 h-10 bg-[#93C754]/20 rounded-full flex items-center justify-center mr-3">
-                        <i class="fas fa-user text-[#0A4040]"></i>
-                    </div>
-                    <div>
-                        <h4 class="font-semibold text-gray-800">James K.</h4>
-                        <p class="text-xs text-gray-500">Gut Health</p>
-                    </div>
-                </div>
-            </div>
-            <div class="bg-white rounded-2xl shadow-lg p-6 hover:shadow-xl transition">
-                <div class="flex text-yellow-400 mb-4">
-                    <i class="fas fa-star"></i>
-                    <i class="fas fa-star"></i>
-                    <i class="fas fa-star"></i>
-                    <i class="fas fa-star"></i>
-                    <i class="fas fa-star"></i>
-                </div>
-                <p class="text-gray-600 mb-4">"The coaching and support I received was exceptional. Highly recommend their premium packages!"</p>
-                <div class="flex items-center">
-                    <div class="w-10 h-10 bg-[#93C754]/20 rounded-full flex items-center justify-center mr-3">
-                        <i class="fas fa-user text-[#0A4040]"></i>
-                    </div>
-                    <div>
-                        <h4 class="font-semibold text-gray-800">Mary W.</h4>
-                        <p class="text-xs text-gray-500">Overall Wellness</p>
-                    </div>
-                </div>
+            <h2 class="text-3xl md:text-4xl font-bold text-gray-900 mb-4">Real Client Transformations</h2>
+            <p class="text-gray-600 mb-8">See the before-and-after results and stories of clients who have worked with us.</p>
+            <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                <a href="{{ route('testimonials.index') }}"
+                   class="inline-flex items-center justify-center bg-[#0A4040] text-white px-8 py-3 rounded-xl font-bold hover:bg-[#072b2b] transition-all">
+                    <i class="fas fa-star mr-2 text-yellow-300"></i>
+                    Read Client Stories
+                </a>
+                <a href="{{ route('coaching.index') }}"
+                   class="inline-flex items-center justify-center border-2 border-[#0A4040] text-[#0A4040] px-8 py-3 rounded-xl font-bold hover:bg-[#0A4040] hover:text-white transition-all">
+                    <i class="fas fa-seedling mr-2"></i>
+                    Coaching Programmes
+                </a>
             </div>
         </div>
     </div>

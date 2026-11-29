@@ -6,6 +6,8 @@ use Illuminate\Database\Eloquent\Model;
 
 class PackageCategory extends Model
 {
+    protected $table = 'packagecategories';
+
     protected $fillable = [
         'category_name',
         'slug',
