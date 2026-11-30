@@ -320,9 +320,6 @@
       </div>
     </section>
 
-    <!-- Coaching Packages -->
-    @include('frontendviews.coaching._section', ['coachingPackages' => $coachingpackages])
-
     <!-- Real Transformations Section -->
     <section id="real-transformations" class="bg-[#F8F9FA] py-16">
       <div class="container mx-auto px-4 sm:px-6 lg:px-8">
@@ -655,6 +652,9 @@
     </div>
 </div>
 </section>
+
+    <!-- Coaching Packages -->
+    @include('frontendviews.coaching._section', ['coachingPackages' => $coachingpackages])
 
     <!-- Consultation CTA -->
     @php $consultFrom = App\Models\ConsultationFee::active()->min('price_kes'); @endphp
