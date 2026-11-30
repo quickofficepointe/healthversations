@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\Storage;
 
 class ConsultationController extends Controller
 {
-    protected $salesEmail = 'sales@healthversations.com';
+    protected $salesEmail = 'sales@healthversation.com';
 
     public function index()
     {
@@ -161,11 +161,11 @@ NEXT STEPS
     ? "Physical consultations are held at Trio Complex, Behind Garden City"
     : "You will receive a calendar invite with meeting details") . "
 
-If you have any questions, please contact us at support@healthversations.com
+If you have any questions, please contact us at sales@healthversation.com
 
 Best regards,
 Health Versations Team
-www.healthversations.com", function ($message) use ($consultation) {
+www.healthversation.com", function ($message) use ($consultation) {
             $message->to($consultation->email)
                     ->subject('Your Consultation Booking Confirmation - Health Versations');
         });

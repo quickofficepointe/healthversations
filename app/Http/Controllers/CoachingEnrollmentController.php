@@ -54,14 +54,14 @@ Our team will contact you shortly to schedule your consultation session.
 Thank you for choosing our services!
 
 Best regards,
-Healthveration Team",
+Health Versations Team",
             function ($message) use ($request) {
                 $message->to($request->email)
                         ->subject('Your Consultation Has Been Booked Successfully!');
             }
         );
         
-        // Send email to sales@healthveration.com
+        // Send email to sales@healthversation.com
         Mail::raw(
             "NEW CONSULTATION BOOKING NOTIFICATION
 
@@ -75,7 +75,7 @@ Amount: KES {$request->package_price}
 
 Please contact the customer to schedule their consultation session.",
             function ($message) use ($enrollment) {
-                $message->to('sales@healthveration.com')
+                $message->to('sales@healthversation.com')
                         ->subject('New Consultation Booking - ' . $enrollment->order_id);
             }
         );
