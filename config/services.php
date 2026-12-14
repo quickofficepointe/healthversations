@@ -39,6 +39,11 @@ return [
         'application_id' => env('IVERI_APPLICATION_ID'),
         'shared_secret' => env('IVERI_SHARED_SECRET'),
         'gateway_url' => env('IVERI_GATEWAY_URL'),
+        // The checkout code reads these names; without them the secret was empty, every
+        // transaction token was wrong and iVeri ended the payment ("Session timed out").
+        'app_id' => env('IVERI_APPLICATION_ID', '3a7f44fd-4bb4-432c-b483-32e5a19e100d'),
+        'secret' => env('IVERI_SHARED_SECRET'),
+        'url' => env('IVERI_GATEWAY_URL', 'https://portal.host.iveri.com/Lite/Authorise.aspx'),
     ],
 
     'mail' => [

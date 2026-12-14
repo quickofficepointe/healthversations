@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Services\KcbService;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Mail;
 use App\Models\KcbPayment;
 use App\Models\CartOrder;
 use App\Models\Consultation;
@@ -450,100 +449,14 @@ private function createConsultationOrder($data)
      */
     private function sendSuccessNotifications($order, $kcbPayment)
     {
-        $salesEmail = 'sales@healthversation.com';
-        $receipt = $kcbPayment->mpesa_receipt_number ?: 'N/A';
-        $amount = 'KSh ' . number_format((float) $kcbPayment->amount);
-        $paidAt = now('Africa/Nairobi')->format('F j, Y g:i A') . ' (Kenya time)';
-
-        // Consultations store the client as name/email; every other order uses customer_*
-        $name = $order->customer_name ?? $order->name ?? 'Customer';
-        $email = $order->customer_email ?? $order->email ?? null;
-        $phone = $order->customer_phone ?? $order->phone ?? $kcbPayment->phone_number;
-
-        if ($order instanceof Consultation) {
-            $what = 'Consultation';
-            $detail = "Type: " . (Consultation::getTypes()[$order->type] ?? ucfirst((string) $order->type)) . "\n"
-                . "Date: " . date('F j, Y', strtotime($order->consultation_date)) . "\n"
-                . "Time: " . date('g:i A', strtotime($order->consultation_time)) . "\n"
-                . "Duration: " . $order->getDuration();
-            $next = $order->type === Consultation::TYPE_PHYSICAL
-                ? "Your consultation is confirmed. It will be held at Trio Complex, Behind Garden City, Nairobi. Our team will contact you to confirm the appointment."
-                : "Your consultation is confirmed. Our team will contact you within 24 hours with the meeting details.";
-        } elseif ($order instanceof CartOrder) {
-            $what = 'Product order';
-            $lines = collect($order->items ?? [])->map(function ($item) {
-                $label = ($item['name'] ?? 'Item') . (!empty($item['variant_name']) ? " ({$item['variant_name']})" : '');
-                return "- {$label} x " . ($item['quantity'] ?? 1);
-            })->implode("\n");
-            $detail = "Order: {$order->order_id}\n" . ($lines ? "Items:\n{$lines}\n" : '')
-                . "Delivery: " . ucfirst((string) ($order->delivery_method ?? 'pickup'))
-                . ($order->address ? " - {$order->address}" : '');
-            $next = "We are now preparing your order and will contact you about " . (($order->delivery_method ?? 'pickup') === 'pickup' ? 'pickup.' : 'delivery.');
-        } elseif ($order instanceof EbookOrder) {
-            $what = 'Ebook order';
-            $detail = "Order: {$order->order_id}\nEbook: " . (optional($order->ebook)->title ?? 'Ebook');
-            $next = "Our team will send you your ebook shortly.";
-        } else {
-            $what = ucfirst(str_replace('_', ' ', (string) $kcbPayment->payment_type)) . ' payment';
-            $detail = "Reference: " . ($order->order_id ?? $order->id);
-            $next = "Our team will contact you shortly.";
-        }
-
-        if ($email) {
-            try {
-                Mail::raw("Dear {$name},
-
-Thank you. We have received your M-Pesa payment.
-
-PAYMENT RECEIVED
-{$what}
-Amount: {$amount}
-M-Pesa receipt: {$receipt}
-Paid on: {$paidAt}
-
-{$detail}
-
-{$next}
-
-If you have any questions, please contact us at {$salesEmail}
-
-Best regards,
-Health Versations Team
-www.healthversation.com", function ($message) use ($email, $what) {
-                    $message->to($email)->subject("Payment Received - {$what} - Health Versations");
-                });
-            } catch (\Throwable $e) {
-                Log::error('Payment email to customer failed: ' . $e->getMessage(), ['kcb_payment_id' => $kcbPayment->id]);
-            }
-        }
-
-        try {
-            Mail::raw("PAYMENT RECEIVED (M-PESA)
-==========================================
-
-{$what}
-Amount: {$amount}
-M-Pesa receipt: {$receipt}
-Paid on: {$paidAt}
-
-CUSTOMER
-Name: {$name}
-Email: " . ($email ?: 'not given') . "
-Phone: {$phone}
-
-{$detail}
-", function ($message) use ($salesEmail, $what, $name, $amount) {
-                $message->to($salesEmail)->subject("Payment Received: {$what} - {$name} - {$amount}");
-            });
-        } catch (\Throwable $e) {
-            Log::error('Payment email to sales failed: ' . $e->getMessage(), ['kcb_payment_id' => $kcbPayment->id]);
-        }
-
-        Log::info("Payment emails sent", [
-            'order_type' => get_class($order),
-            'order_id' => $order->id,
-            'customer_email' => $email
-        ]);
+        \App\Services\PaymentNotifier::paymentReceived(
+            $order,
+            'M-Pesa',
+            'KSh ' . number_format((float) $kcbPayment->amount),
+            (string) $kcbPayment->mpesa_receipt_number,
+            $kcbPayment->phone_number,
+            (string) $kcbPayment->payment_type
+        );
     }
 
     /**

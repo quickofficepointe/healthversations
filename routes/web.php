@@ -466,9 +466,9 @@ Route::post('/payments/initialize', [PaymentController::class, 'initialize']);
 Route::post('/payment/token', [PaymentController::class, 'generateToken'])->name('payment.token');
 Route::match(['get', 'post'], '/payment/success', [PaymentController::class, 'success'])->name('payment.success');
 Route::match(['get', 'post'], '/payment/fail', [PaymentController::class, 'fail'])->name('payment.fail');
-Route::match(['get', 'post'], '/payment/try-later', [PaymentController::class, 'tryLater'])->name('payment.try');
+Route::match(['get', 'post'], '/payment/try-later', [PaymentController::class, 'retry'])->name('payment.try');
 Route::match(['get', 'post'], '/payment/error', [PaymentController::class, 'error'])->name('payment.error');
-Route::get('/payment/retry', [PaymentController::class, 'retry'])->name('payment.retry');
+Route::match(['get', 'post'], '/payment/retry', [PaymentController::class, 'retry'])->name('payment.retry');
 
 // Order Processing
 Route::post('/ebook/process-order', [EbookOrderController::class, 'process'])->name('ebook.order.process');

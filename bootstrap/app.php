@@ -28,6 +28,7 @@ return Application::configure(basePath: dirname(__DIR__))
         'payment/fail',
         'payment/error',
         'payment/try-later',
+        'payment/retry',
         'kcb-payment/callback',
         // Add KCB callback routes
         'kcb-payment/callback/product',
