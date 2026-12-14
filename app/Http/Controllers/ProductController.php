@@ -303,8 +303,8 @@ $product = Product::create([
     'description' => $validated['description'],
     'category_id' => $validated['category_id'],
     'cover_image' => $validated['cover_image'],
-    'tags' => $validated['tags'],
-    'meta_keywords' => $validated['meta_keywords'],
+    'tags' => $validated['tags'] ?? null,
+    'meta_keywords' => $validated['meta_keywords'] ?? null,
     'has_variations' => $validated['has_variations'],
     'measurement_unit' => $validated['measurement_unit'] ?? null,
     'price_kes' => $validated['has_variations'] ? null : $validated['price_kes'],
@@ -343,8 +343,8 @@ $product = Product::create([
 public function updateDiscount(Request $request, $id)
 {
     $product = Product::findOrFail($id);
-    $product->has_discount = $request->has_discount;
-    $product->discount_percent = $request->discount_percent ?? 0;
+    $product->has_discount = $request->boolean('has_discount');
+    $product->discount_percent = min(100, max(0, (float) ($request->discount_percent ?? 0)));
     $product->save();
 
     return response()->json(['success' => true]);
@@ -380,8 +380,8 @@ public function updateDiscount(Request $request, $id)
                 'slug' => Str::slug($validated['product_name']),
                 'description' => $validated['description'],
                 'category_id' => $validated['category_id'],
-                'tags' => $validated['tags'],
-                'meta_keywords' => $validated['meta_keywords'],
+                'tags' => $validated['tags'] ?? null,
+                'meta_keywords' => $validated['meta_keywords'] ?? null,
                 'has_variations' => $validated['has_variations'],
                 'measurement_unit' => $validated['measurement_unit'] ?? $product->measurement_unit,
             ];
