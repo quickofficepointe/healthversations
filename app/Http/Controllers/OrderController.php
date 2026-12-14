@@ -11,54 +11,9 @@ class OrderController extends Controller
 {
 public function showOrderPage($slug)
 {
-    try {
-        $quantity = max(1, (int)request('quantity', 1));
-        $orderType = request('order_type', 'delivery');
-
-        $product = Product::with('variants')
-            ->where('slug', $slug)
-            ->firstOrFail();
-
-        // Handle variant selection
-        $variant = null;
-        if ($variantId = request('variant_id')) {
-            $variant = ProductVariant::find($variantId);
-            if (!$variant || $variant->product_id != $product->id) {
-                throw new \Exception('Invalid product variant selected');
-            }
-        }
-
-        // Validate stock
-        $availableStock = $variant ? $variant->stock : $product->stock;
-        if ($availableStock < $quantity) {
-            throw new \Exception('Not enough stock available');
-        }
-
-        // Calculate totals
-        $priceKES = $variant ? $variant->price_kes : $product->price_kes;
-        $totalKES = $priceKES * $quantity;
-        if ($orderType === 'delivery') {
-            $totalKES += 300; // Delivery fee
-        }
-
-        return view('frontendviews.orders.index', [
-            'product' => $product,
-            'variant' => $variant,
-            'quantity' => $quantity,
-            'totalKES' => $totalKES,
-            'price_kes' => $priceKES,
-            'variant_name' => $variant?->display_name,
-            'order_type' => $orderType,
-            'applicationId' => config('services.iveri.application_id')
-        ]);
-
-    } catch (ModelNotFoundException $e) {
-        return redirect()->route('products.index')
-            ->with('error', 'Product not found');
-    } catch (\Exception $e) {
-        return redirect()->route('product.show', $slug)
-            ->with('error', $e->getMessage());
-    }
+    // The old single-product order page rendered the cart checkout without a cart and
+    // always crashed. Buying now goes through the cart, so send visitors to the product.
+    return redirect()->route('product.show', ['slug' => $slug], 301);
 }
 protected function calculateTotals(Product $product, ?ProductVariant $variant, int $quantity, string $orderType): array
 {
